@@ -8,7 +8,7 @@ from torch.utils.data import TensorDataset, DataLoader
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
 
-# ========== 설정 ==========
+# Settings
 DATA_PATH   = r'D:\이영재\Inverse design\lab_result.xlsx'
 INPUT_TYPE  = 'lab'     
 NUM_PARAMS  = 5          
@@ -26,7 +26,7 @@ SAVE_PREFIX = 'mdn'
 torch.manual_seed(SEED)
 np.random.seed(SEED)
 
-# ========== 데이터 로드 ==========
+
 df = pd.read_excel(DATA_PATH)
 
 Y = df.iloc[:, :NUM_PARAMS].values.astype(np.float32)
@@ -67,7 +67,7 @@ Y_test_t  = torch.tensor(Y_test,  dtype=torch.float32)
 train_loader = DataLoader(TensorDataset(X_train_t, Y_train_t), batch_size=BATCH_SIZE, shuffle=True)
 val_loader   = DataLoader(TensorDataset(X_val_t,   Y_val_t),   batch_size=BATCH_SIZE, shuffle=False)
 
-# ========== 모델 ==========
+
 class MDNHead(nn.Module):
     def __init__(self, hidden_dim, num_params=5, K=16, use_mu_sigmoid=True):
         super().__init__()
@@ -144,7 +144,7 @@ class MDNModel(nn.Module):
 
 model = MDNModel(IN_DIM, num_params=NUM_PARAMS, K=K_MIXTURES, hidden=128, use_mu_sigmoid=True).to(device)
 
-# ========== 학습 ==========
+# Train
 optimizer = torch.optim.Adam(model.parameters(), lr=LR)
 scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=20)
 
@@ -170,7 +170,7 @@ for epoch in range(1, EPOCHS+1):
         n_batch += 1
     train_nll = nll_accum / max(1, n_batch)
 
-    # validation
+
     model.eval()
     with torch.no_grad():
         val_nll_accum, nb = 0.0, 0
@@ -230,7 +230,7 @@ with torch.no_grad():
 print(f"Test RMSE (MAP, overall): {test_rmse_overall:.6f}")
 print("Per-Param RMSE:", per_param_rmse)
 
-# 2. Forward FNN 불러오기
+# 2. FNN
 from pathlib import Path as _Path 
 
 ckpt_path = r"D:\이영재\Inverse design\FNN_Lab.pth"  
@@ -256,20 +256,20 @@ forward_model = build_forward_fnn(in_dim=NUM_PARAMS, out_dim=len(LAB_COLS)).to(d
 forward_model.load_state_dict(state_dict_fwd)
 forward_model.eval()
 
-# 3. Forward FNN으로 Lab 예측
+# 3. Predict Lab
 X_forward_scaled = scaler_X_fwd.transform(y_pred.astype(np.float32)) 
 with torch.no_grad():
     X_forward_tensor = torch.tensor(X_forward_scaled, dtype=torch.float32, device=device)
     Lab_pred_scaled = forward_model(X_forward_tensor).cpu().numpy() 
 Lab_pred = scaler_Y_fwd.inverse_transform(Lab_pred_scaled)        
 
-# 4. 실제 Lab 
+# 4. Actual Lab 
 if INPUT_TYPE.lower() == 'lab':
     Lab_true = x_scaler.inverse_transform(X_test_t.cpu().numpy())
 else:
     Lab_true = None
 
-# 5. delta E 계산
+# 5. delta E
 def deltaE(Lab1, Lab2):
     diff = Lab1 - Lab2
     return np.sqrt(np.sum(diff**2, axis=-1))
@@ -279,7 +279,7 @@ if Lab_true is not None:
 else:
     deltaE_vals = np.full((y_pred.shape[0],), np.nan, dtype=np.float32)
 
-# 6. 결과 출력
+# 6. Results
 param_names = ['r_pore', 'p_period', 't_AAO', 't_Ag_top', 't_Ag_bot']
 
 df_actual = pd.DataFrame(y_true, columns=[f'Actual_{n}' for n in param_names])
@@ -299,7 +299,7 @@ if Lab_true is not None:
     print("ΔE < 1.0 인 샘플들:")
     print(good_rows)
 
-# 7. 엑셀 저장
+# 7. Excel
 export_path = f'{SAVE_PREFIX}_results.xlsx'
 df_all.to_excel(export_path, index=False)
 
