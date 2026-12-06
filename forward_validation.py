@@ -11,6 +11,7 @@ GEOMETRY = ("r_nm", "p_nm", "topAg_nm", "AAO_nm", "botAg_nm")
 SPECTRUM = tuple(f"T_{wavelength}" for wavelength in range(400, 701))
 LAB = ("L", "a", "b")
 RESPONSE_COLUMNS = {"spectrum": SPECTRUM, "lab": LAB}
+D65_WHITE_POINT_XYZ = (95.047, 100.0, 108.883)
 
 
 class ForwardValidator:
@@ -72,9 +73,10 @@ class ForwardValidator:
 
 def spectrum_to_lab(spectra):
     """Integrate 400–700 nm transmittance under D65 with the CIE 1931 2° observer."""
-    from colour import XYZ_to_Lab
+    from colour import XYZ_to_Lab, XYZ_to_xy
 
-    return XYZ_to_Lab(np.clip(spectra, 0, 1) @ d65_weights())
+    xyz = np.clip(spectra, 0, 1) @ d65_weights()
+    return XYZ_to_Lab(xyz, illuminant=XYZ_to_xy(D65_WHITE_POINT_XYZ))
 
 
 @lru_cache(maxsize=1)
