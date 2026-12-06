@@ -35,7 +35,7 @@ The Python version obtains the D65 spectrum and observer functions from Colour a
 
 ## What the study reports
 
-On **3,374 independent test samples**, **71.8%** had ΔE<sub>2000</sub> ≤ 2, with a median ΔE<sub>2000</sub> of **0.88** (Supporting Information, Table S1). Figure 4 compares the target FDTD spectra with responses from MDN-proposed geometries evaluated by both the FNN and FDTD. The FNN supports large-scale screening, and the FDTD runs check selected structures against the original simulation method. [Article and Supporting Information](https://doi.org/10.1021/acsaom.6c00260)
+After the MDN-proposed geometries were evaluated with FDTD, **71.8%** of **3,374 independent test samples** had ΔE<sub>2000</sub> ≤ 2, with a median ΔE<sub>2000</sub> of **0.88** (Supporting Information, Table S2). Figure 4 compares the target FDTD spectra with responses from MDN-proposed geometries evaluated by both the FNN and FDTD. The FNN supports large-scale screening, and the FDTD runs check selected structures against the original simulation method. [Article and Supporting Information](https://doi.org/10.1021/acsaom.6c00260)
 
 ## Quick start
 
