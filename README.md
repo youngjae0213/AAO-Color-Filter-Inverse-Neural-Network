@@ -4,7 +4,7 @@ Given a target transmittance spectrum, a mixture density network (MDN) proposes 
 
 [Quick start](#quick-start) · [Spectrum to color](#how-the-color-difference-is-calculated) · [Companion FNN](https://github.com/youngjae0213/AAO-Color-Filter-Forward-Neural-Network) · [Paper](https://doi.org/10.1021/acsaom.6c00260)
 
-![MIDAS workflow showing the target spectrum, MDN candidate generation, FNN screening with color difference, and FDTD verification](assets/inverse-design-workflow.png)
+![MIDAS workflow showing a synthetic target spectrum, MDN candidate generation, FNN screening with color difference, and FDTD verification](assets/inverse-design-workflow.png)
 
 ## Why the inverse problem has multiple answers
 
@@ -39,7 +39,7 @@ On **3,374 independent test samples**, **71.8%** had ΔE<sub>2000</sub> ≤ 2, w
 
 ## Quick start
 
-Use Python 3.11 in a virtual environment. The [five-row example](dataset_example.csv) contains the same geometries and spectra as the companion FNN workbook. This run checks training and sampling on CPU.
+Use Python 3.11 in a virtual environment. The [synthetic example](dataset_example.csv) contains 18 fictional geometries and analytically generated spectra. The companion FNN repository uses the same example. This run checks training and sampling on CPU.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -81,7 +81,9 @@ With a forward checkpoint, the held-out and candidate files include target and p
 
 Use `train --input lab --profile baseline` for the earlier Lab-to-geometry workflow and pair it with an FNN Lab checkpoint for color scoring. Trusted legacy `mdn_best.pt`, `FNN_T.pth`, and `FNN_Lab.pth` files can be opened with `--trust-legacy-checkpoint`.
 
-The [original public example workbook](results/example_predictions.xlsx) records an earlier Lab run. Its `DeltaE` is Euclidean Lab distance, and the `t_AAO` and `t_Ag_top` headers are swapped in both geometry sections. The current export uses the geometry column names shown above and reports ΔE<sub>2000</sub> when a forward checkpoint is supplied.
+## Reuse and research data
+
+The demonstration data and the example spectra in the workflow figure are synthetic. For code or figure reuse inquiries, contact the repository owner. For the study results and research data requests, see the article and its data availability statement. [Article and Supporting Information](https://doi.org/10.1021/acsaom.6c00260)
 
 ## Citation
 
