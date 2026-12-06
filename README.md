@@ -6,7 +6,7 @@ Given a target transmittance spectrum, a mixture density network (MDN) proposes 
 
 ## What the study evaluated
 
-- **Design.** Use a full transmittance spectrum at 1 nm intervals from 400 to 700 nm. Predict Gaussian component means, widths and weights for each geometry parameter. Pore radius, period and AAO thickness varied in the study. Both Ag layers were fixed at 20 nm.
+- **Design.** Use a full transmittance spectrum at 1 nm intervals from 400 to 700 nm. For each geometry parameter, predict the mean μ, standard deviation σ and weight π of each Gaussian component. Pore radius, period and AAO thickness varied in the study. Both Ag layers were fixed at 20 nm.
 - **Screening.** Run candidate geometries through the FNN, convert both spectra to CIE Lab and compute **CIEDE2000 (ΔE₀₀)**. The study used ΔE₀₀ ≤ 2 as the color-matching threshold and re-simulated selected designs with FDTD.
 - **Published result.** Table S1 reports **71.8%** of **3,374 independent test samples** at ΔE₀₀ ≤ 2, with a median ΔE₀₀ of **0.88**. [Article and Supporting Information](https://doi.org/10.1021/acsaom.6c00260)
 
@@ -41,7 +41,16 @@ python mdn_inverse_design.py predict --data data/targets.csv --checkpoint output
 
 With forward validation, candidates are ordered by ΔE₀₀ within each target. The export includes target and predicted Lab, ΔE₀₀, and spectrum RMSE for candidates that pass the geometry check. Spectral color integration uses D65 and the CIE 1931 2° observer. The sampling width floor of 0.05 is in normalized geometry space and matches the inference setting described for the two examples in Figure S2. FDTD generation and final re-simulation are run separately using an electromagnetic solver.
 
-The default `midas` profile uses six hidden layers (64, 128, 128, 128, 128, 128), ten mixture components per parameter, Adam and negative log-likelihood. Training starts with softmax temperature 2.5 and anneals it to 1. This implementation selects its checkpoint by validation NLL and uses a seeded split. The article's benchmark uses the original dataset and experiment setup. [Publication and data availability](https://doi.org/10.1021/acsaom.6c00260)
+The default `midas` profile uses six hidden layers (64, 128, 128, 128, 128, 128), ten mixture components per parameter, Adam and negative log-likelihood. Training standardizes the optical inputs and min–max scales the geometry. The softmax temperature starts at 2.5 and decreases to 1. This implementation selects its checkpoint by validation NLL and uses a seeded split. The article's benchmark uses the original dataset and experiment setup. [Publication and data availability](https://doi.org/10.1021/acsaom.6c00260)
+
+## Outputs
+
+| File | Contents |
+| --- | --- |
+| `mdn_spectrum.pt` or `mdn_lab.pt` | Trained model, mixture count, preprocessing and column order |
+| `history.csv` | Training and validation negative log-likelihood by epoch |
+| `test_predictions.xlsx` | Actual and predicted geometry for held-out rows, plus forward scores when enabled |
+| Candidate CSV or XLSX | Candidate geometries, geometry checks and optional FNN validation scores |
 
 ## Earlier Lab workflow
 
